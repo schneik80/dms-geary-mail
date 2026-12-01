@@ -3,6 +3,7 @@
     "name": "Dank Geary Mail",
     "description": "Unread mail counts from your Geary accounts",
     "version": "0.1.1",
+    "requires_dms": ">=2.0.0",
     "license": "MIT",
     "author": "Kevin Schneider",
     "icon": "mail",
