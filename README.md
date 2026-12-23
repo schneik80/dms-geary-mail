@@ -45,7 +45,7 @@ connection to every server. This plugin piggybacks on Geary instead.
 
 ## Requirements
 
-- DankMaterialShell with plugin support
+- DankMaterialShell (DMS) 2.0.0 or newer
 - Geary (Flatpak `org.gnome.Geary` or native) with at least one account
 - `python3` (stdlib only — no pip packages)
 
@@ -99,9 +99,9 @@ rm -rf ~/.config/DankMaterialShell/plugins/dankGearyMail \
 dms plugins install dankGearyMail
 ```
 
-**"Dank Geary Mail Startup Failed" toast when enabling** — the startup check (DMS 1.5 and
-later) could not find `python3` or a Geary configuration. The toast says which. Fix that, then
-enable the plugin again. Older DMS skips the check and the widget shows `!` instead.
+**"Dank Geary Mail Startup Failed" toast when enabling** — the startup check could
+not find `python3` or a Geary configuration. The toast says which. Fix that, then enable the
+plugin again.
 
 **Updated while DMS was running and the check never fires** — Qt caches each plugin
 directory's file list for the life of the shell, so a file added by an update (such as the
@@ -140,7 +140,7 @@ plugin/
 ├── plugin.json                 DMS manifest
 ├── DankGearyMailWidget.qml     bar pill + popout; runs the helper via Quickshell Process
 ├── DankGearyMailSettings.qml   settings page
-├── DankGearyMailStartupCheck.qml  runs before load (DMS ≥ 1.5); blocks with a toast if python3 or Geary is missing
+├── DankGearyMailStartupCheck.qml  runs before load; blocks with a toast if python3 or Geary is missing
 └── geary-unread.py             reads Geary's DBs, prints JSON
 ```
 
