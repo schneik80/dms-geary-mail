@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Common
 
-// Run by DMS (>= 1.5) before the plugin loads. Passing null to done() lets the
+// Run by DMS before the plugin loads. Passing null to done() lets the
 // plugin load; passing {title, details} keeps it unloaded and shows a
 // "Dank Geary Mail Startup Failed" toast. Older DMS ignores this file.
 //
