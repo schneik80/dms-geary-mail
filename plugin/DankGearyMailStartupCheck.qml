@@ -3,7 +3,7 @@ import qs.Common
 
 // Run by DMS before the plugin loads. Passing null to done() lets the
 // plugin load; passing {title, details} keeps it unloaded and shows a
-// "Dank Geary Mail Startup Failed" toast. Older DMS ignores this file.
+// "Dank Geary Mail Startup Failed" toast.
 //
 // The check runs the helper itself with counts only, so it fails for exactly
 // the reasons the widget would: no python3, or no Geary configuration.

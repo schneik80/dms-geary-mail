@@ -45,10 +45,9 @@ connection to every server. This plugin piggybacks on Geary instead.
 
 ## Requirements
 
-- DankMaterialShell with plugin support
+- DankMaterialShell (DMS) 2.0.0 or newer
 - Geary (Flatpak `org.gnome.Geary` or native) with at least one account
 - `python3` (stdlib only — no pip packages)
-- DMS 2.0.0 or newer
 
 ## Install
 
