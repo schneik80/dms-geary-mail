@@ -227,9 +227,9 @@ PluginComponent {
 
                                 Rectangle {
                                     id: badge
-                                    width: Math.max(28, badgeText.implicitWidth + Theme.spacingM)
-                                    height: 22
-                                    radius: 11
+                                    width: Math.max(Math.round(height * 1.25), badgeText.implicitWidth + Theme.spacingM)
+                                    height: Math.round(Theme.fontSizeSmall * 1.8)
+                                    radius: height / 2
                                     color: (accountRow.modelData.unread || 0) > 0 ? Theme.primary : Theme.surfaceVariant
                                     anchors.verticalCenter: parent.verticalCenter
 
