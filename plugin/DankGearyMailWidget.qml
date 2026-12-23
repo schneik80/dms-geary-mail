@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 PluginComponent {
     id: root
@@ -117,7 +118,7 @@ PluginComponent {
         Row {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DIcon {
                 name: root.pillIcon()
                 size: Theme.iconSize - 6
                 color: root.pillColor()
@@ -139,7 +140,7 @@ PluginComponent {
         Column {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DIcon {
                 name: root.pillIcon()
                 size: Theme.iconSize - 6
                 color: root.pillColor()
@@ -209,7 +210,7 @@ PluginComponent {
                                 width: parent.width
                                 spacing: Theme.spacingS
 
-                                DankIcon {
+                                DIcon {
                                     name: accountRow.modelData.error ? "error" : "account_circle"
                                     size: Theme.iconSize - 4
                                     color: accountRow.modelData.error ? Theme.error : Theme.surfaceVariantText
@@ -312,7 +313,7 @@ PluginComponent {
                     spacing: Theme.spacingS
                     layoutDirection: Qt.RightToLeft
 
-                    DankButton {
+                    DButton {
                         text: "Open Geary"
                         iconName: "open_in_new"
                         onClicked: {
@@ -321,7 +322,7 @@ PluginComponent {
                         }
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         iconName: "refresh"
                         tooltipText: "Refresh"
                         anchors.verticalCenter: parent.verticalCenter
