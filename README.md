@@ -70,7 +70,7 @@ To run the plugin straight from a checkout instead:
 ```sh
 git clone https://github.com/schneik80/dms-geary-mail.git
 cd dms-geary-mail
-./install.sh          # copy into ~/.config/DankMaterialShell/plugins/dankGearyMail
+./install.sh          # copy into ~/.config/dms/plugins/dankGearyMail
 ./install.sh --link   # or symlink, so edits in the checkout are live
 ```
 
@@ -94,8 +94,8 @@ mounted. Clear it and install again:
 ```sh
 ./install.sh --uninstall        # from a checkout, handles every case
 # or by hand:
-rm -rf ~/.config/DankMaterialShell/plugins/dankGearyMail \
-       ~/.config/DankMaterialShell/plugins/dankGearyMail.meta
+rm -rf ~/.config/dms/plugins/dankGearyMail \
+       ~/.config/dms/plugins/dankGearyMail.meta
 dms plugins install dankGearyMail
 ```
 
@@ -117,8 +117,9 @@ plugin directory to see the error.
 |---|---|
 | Left click | Popout with each account and its unread badge (configurable to open Geary instead) |
 | Click an account row | Expand the five most recent unread INBOX messages |
+| Popout, two or more accounts | Bar showing each account's share of all unread mail, as percentages |
 | Right click | Launch Geary |
-| Icon colour | Primary when unread > 0; amber when Geary isn't running (counts may be stale); red on error |
+| Icon colour | Follows the DMS *Widget colors* setting; amber when Geary isn't running (counts may be stale); red on error |
 
 ## Configuration
 
@@ -129,7 +130,7 @@ DMS Settings → Plugins → Dank Geary Mail:
 | Folders to count | Inbox only | *All folders* sums everything except Junk/Trash/Sent/Drafts/Archive |
 | Refresh interval | 2 min | How often the database is re-read |
 | Per-account counts in bar | off | Show `3·0·12` instead of the total |
-| Hide when nothing is unread | off | |
+| Hide when nothing is unread | off | Removes the widget from the bar until there is unread mail or an error |
 | Left click | Open popout | Or open Geary |
 | Launch command | `flatpak run org.gnome.Geary` | Use `geary` for a native install |
 

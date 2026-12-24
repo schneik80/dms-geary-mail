@@ -15,7 +15,7 @@ set -euo pipefail
 
 PLUGIN_ID="dankGearyMail"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plugin"
-DMS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/DankMaterialShell"
+DMS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dms"
 PLUGINS_DIR="$DMS_DIR/plugins"
 DEST="$PLUGINS_DIR/$PLUGIN_ID"
 META="$DEST.meta"
@@ -38,7 +38,8 @@ done
 registry_managed() {
     [ -e "$META" ] && return 0
     if [ -L "$DEST" ]; then
-        case "$(readlink "$DEST")" in "$PLUGINS_DIR/.repos/"*) return 0 ;; esac
+        # match any prefix: older links go through ~/.config/DankMaterialShell
+        case "$(readlink "$DEST")" in */plugins/.repos/*) return 0 ;; esac
     fi
     [ -f "$LOCK" ] && python3 - "$LOCK" "$PLUGIN_ID" <<'PY' 2>/dev/null
 import json, sys
