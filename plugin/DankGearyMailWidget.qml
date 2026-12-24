@@ -67,19 +67,19 @@ PluginComponent {
         fetchProcessComponent.createObject(root)
     }
 
-    function pillText() {
+    function statusText() {
         if (lastError !== "") return "!"
         if (showPerAccount && accounts.length > 1)
             return accounts.map(a => a.unread === null ? "?" : a.unread).join("·")
         return String(total)
     }
 
-    function pillIcon() {
+    function statusIcon() {
         if (lastError !== "") return "mail_lock"
         return total > 0 ? "mark_email_unread" : "mail"
     }
 
-    function pillColor() {
+    function statusColor() {
         if (lastError !== "") return Theme.error
         if (!gearyRunning) return Theme.warning
         return Theme.widgetIconColor
@@ -171,14 +171,14 @@ PluginComponent {
             spacing: Theme.spacingXS
 
             DIcon {
-                name: root.pillIcon()
+                name: root.statusIcon()
                 size: root.iconSize
-                color: root.pillColor()
+                color: root.statusColor()
                 anchors.verticalCenter: parent.verticalCenter
             }
 
             StyledText {
-                text: root.pillText()
+                text: root.statusText()
                 font.pixelSize: root.textSize
                 font.weight: Font.Medium
                 color: Theme.widgetTextColor
@@ -192,14 +192,14 @@ PluginComponent {
             spacing: Theme.spacingXS
 
             DIcon {
-                name: root.pillIcon()
+                name: root.statusIcon()
                 size: root.iconSize
-                color: root.pillColor()
+                color: root.statusColor()
                 anchors.horizontalCenter: parent.horizontalCenter
             }
 
             StyledText {
-                text: root.showPerAccount ? String(root.total) : root.pillText()
+                text: root.showPerAccount ? String(root.total) : root.statusText()
                 font.pixelSize: root.textSize
                 font.weight: Font.Medium
                 color: Theme.widgetTextColor
