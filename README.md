@@ -132,7 +132,7 @@ DMS Settings → Plugins → Dank Geary Mail:
 | Per-account counts in bar | off | Show `3·0·12` instead of the total |
 | Hide when nothing is unread | off | Removes the widget from the bar until there is unread mail or an error |
 | Left click | Open popout | Or open Geary |
-| Launch command | `flatpak run org.gnome.Geary` | Use `geary` for a native install |
+| Launch command | detected | `flatpak run org.gnome.Geary` or `geary`, depending on the install found; set it to override |
 
 ## Architecture
 

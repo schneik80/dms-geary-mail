@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.Widgets
+import qs.DCommon.Widgets
 import qs.Modules.Plugins
 
 PluginSettings {
@@ -132,9 +132,9 @@ PluginSettings {
             StringSetting {
                 settingKey: "launchCommand"
                 label: "Launch command"
-                description: "Use 'geary' for a native install"
-                placeholder: "flatpak run org.gnome.Geary"
-                defaultValue: "flatpak run org.gnome.Geary"
+                description: "Leave empty to detect the Flatpak or native install"
+                placeholder: "Detected automatically"
+                defaultValue: ""
             }
         }
     }

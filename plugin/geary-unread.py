@@ -7,7 +7,7 @@ whenever Geary is running.
 
 Output (JSON on stdout):
   {"accounts":[{"id","name","unread","recent":[{"from","subject","ts"}],"error"}],
-   "total":N, "gearyRunning":bool, "error":null|str}
+   "total":N, "gearyRunning":bool, "launchCommand":str, "error":null|str}
 """
 import argparse
 import configparser
@@ -20,22 +20,23 @@ import sys
 HOME = os.path.expanduser("~")
 FLATPAK = os.path.join(HOME, ".var/app/org.gnome.Geary")
 XDG_CONFIG = os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config"))
+FLATPAK_LAUNCH = "flatpak run org.gnome.Geary"
 XDG_DATA = os.environ.get("XDG_DATA_HOME", os.path.join(HOME, ".local/share"))
 
 EXCLUDED_ATTRS = ("\\Junk", "\\Trash", "\\Drafts", "\\Sent", "\\Archive", "\\All")
 
 
 def find_roots(override):
-    """Return (config_dir, data_dir) for the first Geary install found."""
+    """Return (config_dir, data_dir, launch_command) for the first Geary install found."""
     candidates = []
     if override:
-        candidates.append((os.path.join(override, "config/geary"), os.path.join(override, "data/geary")))
-    candidates.append((os.path.join(FLATPAK, "config/geary"), os.path.join(FLATPAK, "data/geary")))
-    candidates.append((os.path.join(XDG_CONFIG, "geary"), os.path.join(XDG_DATA, "geary")))
-    for cfg, data in candidates:
+        candidates.append((os.path.join(override, "config/geary"), os.path.join(override, "data/geary"), FLATPAK_LAUNCH))
+    candidates.append((os.path.join(FLATPAK, "config/geary"), os.path.join(FLATPAK, "data/geary"), FLATPAK_LAUNCH))
+    candidates.append((os.path.join(XDG_CONFIG, "geary"), os.path.join(XDG_DATA, "geary"), "geary"))
+    for cfg, data, launch in candidates:
         if os.path.isdir(cfg) and os.path.isdir(data):
-            return cfg, data
-    return None, None
+            return cfg, data, launch
+    return None, None, FLATPAK_LAUNCH
 
 
 def account_name(ini):
@@ -122,8 +123,8 @@ def main():
     ap.add_argument("--root", help="Geary app root containing config/geary and data/geary")
     args = ap.parse_args()
 
-    result = {"accounts": [], "total": 0, "gearyRunning": geary_running(), "error": None}
-    cfg, data = find_roots(args.root)
+    cfg, data, launch = find_roots(args.root)
+    result = {"accounts": [], "total": 0, "gearyRunning": geary_running(), "launchCommand": launch, "error": None}
     if not cfg:
         result["error"] = "Geary configuration not found"
         print(json.dumps(result))

@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
-import qs.Widgets
 import qs.Modules.Plugins
 import qs.DCommon.Widgets
 
@@ -16,12 +15,13 @@ PluginComponent {
     property bool hideWhenZero: pluginData.hideWhenZero ?? false
     property bool showPerAccount: pluginData.showPerAccount ?? false
     property string clickAction: pluginData.clickAction || "popout"
-    property string launchCommand: pluginData.launchCommand || "flatpak run org.gnome.Geary"
+    property string launchCommand: pluginData.launchCommand || detectedLaunchCommand
 
     // ---- state ----
     property var accounts: []
     property int total: 0
     property bool gearyRunning: false
+    property string detectedLaunchCommand: "flatpak run org.gnome.Geary"
     property string lastError: ""
     property string lastUpdated: ""
     property bool loading: false
@@ -145,6 +145,7 @@ PluginComponent {
                         root.accounts = data.accounts || []
                         root.total = data.total || 0
                         root.gearyRunning = !!data.gearyRunning
+                        if (data.launchCommand) root.detectedLaunchCommand = data.launchCommand
                         root.lastError = data.error || ""
                         root.lastUpdated = Qt.formatTime(new Date(), "HH:mm")
                     } catch (e) {
@@ -171,14 +172,14 @@ PluginComponent {
 
             DIcon {
                 name: root.pillIcon()
-                size: Theme.iconSize - 6
+                size: root.iconSize
                 color: root.pillColor()
                 anchors.verticalCenter: parent.verticalCenter
             }
 
             StyledText {
                 text: root.pillText()
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: root.textSize
                 font.weight: Font.Medium
                 color: Theme.widgetTextColor
                 anchors.verticalCenter: parent.verticalCenter
@@ -192,14 +193,14 @@ PluginComponent {
 
             DIcon {
                 name: root.pillIcon()
-                size: Theme.iconSize - 6
+                size: root.iconSize
                 color: root.pillColor()
                 anchors.horizontalCenter: parent.horizontalCenter
             }
 
             StyledText {
                 text: root.showPerAccount ? String(root.total) : root.pillText()
-                font.pixelSize: Theme.fontSizeSmall
+                font.pixelSize: root.textSize
                 font.weight: Font.Medium
                 color: Theme.widgetTextColor
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -218,7 +219,6 @@ PluginComponent {
                 if (!root.gearyRunning) return "Geary not running — counts may be stale"
                 return root.total + " unread • updated " + root.lastUpdated
             }
-            showCloseButton: true
 
             Component.onCompleted: root.refresh()
 
