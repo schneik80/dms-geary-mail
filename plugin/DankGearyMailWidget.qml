@@ -27,21 +27,34 @@ PluginComponent {
     property bool loading: false
     property string scriptPath: Qt.resolvedUrl("geary-unread.py").toString().replace("file://", "")
 
+    // Theme.accent() slots by account position, ordered so neighbours stay distinct for colour-blind users
+    readonly property var accentOrder: ["teal", "orange", "purple", "green", "pink", "yellow", "blue", "red"]
+    readonly property var unreadShares: computeShares(accounts)
+    readonly property bool hidden: hideWhenZero && total === 0 && lastError === ""
+
     popoutWidth: 380
-    conditionVisible: !(hideWhenZero && total === 0 && lastError === "")
 
     pillClickAction: clickAction === "launch" ? function () { root.openGeary() } : null
     pillRightClickAction: function () { root.openGeary() }
 
     onPluginServiceChanged: if (pluginService) refresh()
     onCountModeChanged: refresh()
-    Component.onCompleted: refresh()
+    onHiddenChanged: applyVisibility()
+    Component.onCompleted: {
+        applyVisibility()
+        refresh()
+    }
 
     Timer {
         interval: Math.max(1, root.refreshInterval) * 60000
         repeat: true
         running: true
         onTriggered: root.refresh()
+    }
+
+    function applyVisibility() {
+        if (hidden) setVisibilityOverride(false)
+        else clearVisibilityOverride()
     }
 
     function openGeary() {
@@ -69,7 +82,45 @@ PluginComponent {
     function pillColor() {
         if (lastError !== "") return Theme.error
         if (!gearyRunning) return Theme.warning
-        return total > 0 ? Theme.primary : Theme.surfaceVariantText
+        return Theme.widgetIconColor
+    }
+
+    // Accounts with unread mail as whole percentages that add up to 100
+    // (largest remainder). Accounts past the last accent colour share "Other".
+    function computeShares(list) {
+        const parts = []
+        list.forEach((a, i) => {
+            const unread = a.unread || 0
+            if (unread <= 0) return
+            if (i < accentOrder.length) {
+                parts.push({ name: a.name, unread: unread, accent: accentOrder[i] })
+                return
+            }
+            const last = parts[parts.length - 1]
+            if (last && last.accent === "") last.unread += unread
+            else parts.push({ name: "Other", unread: unread, accent: "" })
+        })
+        const sum = parts.reduce((n, p) => n + p.unread, 0)
+        parts.forEach(p => {
+            p.fraction = p.unread / sum
+            p.percent = Math.floor(p.fraction * 100)
+        })
+        const left = 100 - parts.reduce((n, p) => n + p.percent, 0)
+        parts.slice()
+            .sort((a, b) => (b.fraction * 100 - b.percent) - (a.fraction * 100 - a.percent))
+            .slice(0, left)
+            .forEach(p => p.percent += 1)
+        return parts
+    }
+
+    function shareColor(accent) {
+        const pair = Theme.accent(accent)
+        if (!pair) return Theme.outline
+        return Theme.isLightMode ? pair.onContainer : pair.container
+    }
+
+    function shareLabel(share) {
+        return share.percent === 0 ? "<1%" : share.percent + "%"
     }
 
     function formatTime(ts) {
@@ -127,10 +178,9 @@ PluginComponent {
 
             StyledText {
                 text: root.pillText()
-                visible: !(root.hideWhenZero && root.total === 0)
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.Medium
-                color: root.total > 0 ? Theme.surfaceText : Theme.surfaceVariantText
+                color: Theme.widgetTextColor
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -149,10 +199,9 @@ PluginComponent {
 
             StyledText {
                 text: root.showPerAccount ? String(root.total) : root.pillText()
-                visible: !(root.hideWhenZero && root.total === 0)
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.Medium
-                color: root.total > 0 ? Theme.surfaceText : Theme.surfaceVariantText
+                color: Theme.widgetTextColor
                 anchors.horizontalCenter: parent.horizontalCenter
             }
         }
@@ -188,7 +237,7 @@ PluginComponent {
                         width: parent.width
                         height: accountColumn.implicitHeight + Theme.spacingM * 2
                         radius: Theme.cornerRadius
-                        color: accountArea.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                        color: Theme.foregroundColor(accountArea.containsMouse ? Theme.chipSurface : Theme.cardSurface)
 
                         MouseArea {
                             id: accountArea
@@ -306,6 +355,103 @@ PluginComponent {
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: Theme.fontSizeMedium
                     color: Theme.surfaceVariantText
+                }
+
+                StyledRect {
+                    visible: root.accounts.length > 1 && root.unreadShares.length > 0
+                    width: parent.width
+                    height: shareColumn.implicitHeight + Theme.spacingM * 2
+                    radius: Theme.cornerRadius
+                    color: Theme.foregroundColor(Theme.cardSurface)
+
+                    Column {
+                        id: shareColumn
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theme.spacingM
+                        spacing: Theme.spacingS
+
+                        StyledText {
+                            text: "Share of unread"
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: Theme.fontWeightMedium
+                            color: Theme.surfaceVariantText
+                        }
+
+                        Row {
+                            id: shareBar
+                            // every segment gets this much, so tiny shares stay visible
+                            readonly property real minSegment: Theme.spacingXS
+                            readonly property real scalable: width - spacing * (root.unreadShares.length - 1) - minSegment * root.unreadShares.length
+
+                            width: parent.width
+                            height: Theme.spacingS
+                            spacing: Theme.spacingXXS
+                            Accessible.role: Accessible.Graphic
+                            Accessible.name: "Share of unread: " + root.unreadShares.map(s => s.name + " " + root.shareLabel(s)).join(", ")
+
+                            Repeater {
+                                model: root.unreadShares
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    required property int index
+                                    readonly property real endRadius: Theme.fullRadius(width, height)
+
+                                    width: shareBar.minSegment + shareBar.scalable * modelData.fraction
+                                    height: shareBar.height
+                                    color: root.shareColor(modelData.accent)
+                                    topLeftRadius: index === 0 ? endRadius : 0
+                                    bottomLeftRadius: topLeftRadius
+                                    topRightRadius: index === root.unreadShares.length - 1 ? endRadius : 0
+                                    bottomRightRadius: topRightRadius
+                                }
+                            }
+                        }
+
+                        Column {
+                            width: parent.width
+                            spacing: Theme.spacingXS
+
+                            Repeater {
+                                model: root.unreadShares
+
+                                delegate: Row {
+                                    id: shareRow
+                                    required property var modelData
+                                    width: parent.width
+                                    spacing: Theme.spacingS
+
+                                    Rectangle {
+                                        id: shareDot
+                                        width: Theme.spacingS
+                                        height: width
+                                        radius: Theme.fullRadius(width, height)
+                                        color: root.shareColor(shareRow.modelData.accent)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+
+                                    StyledText {
+                                        width: parent.width - shareDot.width - sharePercent.width - Theme.spacingS * 2
+                                        text: shareRow.modelData.name
+                                        wrapMode: Text.NoWrap
+                                        elide: Text.ElideMiddle
+                                        font.pixelSize: Theme.fontSizeSmall
+                                        color: Theme.surfaceText
+                                    }
+
+                                    StyledText {
+                                        id: sharePercent
+                                        text: root.shareLabel(shareRow.modelData)
+                                        font.pixelSize: Theme.fontSizeSmall
+                                        font.weight: Theme.fontWeightMedium
+                                        color: Theme.surfaceText
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Row {
